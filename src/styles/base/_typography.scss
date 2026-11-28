@@ -1,12 +1,48 @@
 @use '../abstracts/variables' as *;
 
 :root {
+  --color-bg: #{$color-bg};
+  --color-surface: #{$color-surface};
+  --color-surface-hover: #{$color-hero};
+  --color-text: #{$color-text};
+  --color-muted: #595d54;
+  --color-primary: #{$color-primary};
+  --color-primary-dark: #{$color-primary-dark};
+  --color-primary-text: #{$color-text};
+  --color-border: #{$color-border};
+  --color-focus: #3b5c14;
+  --color-error: #b91c1c;
+  --color-error-bg: #fef2f2;
+  --color-success: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-warning: #92400e;
+  --color-warning-bg: #fffbeb;
+
   font-family: $font-base;
-  color: $color-text;
-  background: $color-bg;
+  color: var(--color-text);
+  background: var(--color-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="dark"] {
+  --color-bg: #12181b;
+  --color-surface: #1b2327;
+  --color-surface-hover: #243036;
+  --color-text: #e8eaed;
+  --color-muted: #a3adb3;
+  --color-primary: #4f9d75;
+  --color-primary-dark: #3d825f;
+  --color-primary-text: #0d1412;
+  --color-border: #2e3a40;
+  --color-focus: #7dd3a8;
+  --color-error: #f87171;
+  --color-error-bg: #2b1719;
+  --color-success: #4ade80;
+  --color-success-bg: #12291c;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #2b2312;
 }
 
 h1,
