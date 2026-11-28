@@ -1,0 +1,61 @@
+@use '../abstracts/variables' as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space * 0.5;
+  padding: $space * 0.625 $space * 1.25;
+  border: 1px solid transparent;
+  border-radius: $radius;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background $transition, border-color $transition, color $transition, transform $transition;
+
+  &--primary {
+    background: var(--color-primary, #{$color-primary});
+    color: var(--color-primary-text, #{$color-text});
+
+    &:hover:not([disabled]) {
+      background: var(--color-primary-dark, #{$color-primary-dark});
+    }
+  }
+
+  &--secondary {
+    background: var(--color-surface, #{$color-surface});
+    color: var(--color-text, #{$color-text});
+    border-color: var(--color-border, #{$color-border});
+
+    &:hover:not([disabled]) {
+      background: var(--color-surface-hover, #{$color-hero});
+      border-color: var(--color-text, #{$color-text});
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--color-text, #{$color-text});
+
+    &:hover:not([disabled]) {
+      background: var(--color-surface-hover, #{$color-hero});
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus, #3b5c14);
+    outline-offset: 2px;
+  }
+
+  &:active:not([disabled]) {
+    transform: translateY(1px);
+  }
+
+  &[disabled],
+  &--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
