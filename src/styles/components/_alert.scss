@@ -1,0 +1,31 @@
+@use '../abstracts/variables' as *;
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border, #{$color-border});
+  border-left-width: 4px;
+  border-radius: $radius;
+  font-size: 14px;
+  line-height: 1.5;
+
+  &--success {
+    background: var(--color-success-bg, #f0fdf4);
+    border-color: var(--color-success, #166534);
+    color: var(--color-success, #166534);
+  }
+
+  &--error {
+    background: var(--color-error-bg, #fef2f2);
+    border-color: var(--color-error, #b91c1c);
+    color: var(--color-error, #b91c1c);
+  }
+
+  &--warning {
+    background: var(--color-warning-bg, #fffbeb);
+    border-color: var(--color-warning, #92400e);
+    color: var(--color-warning, #92400e);
+  }
+}

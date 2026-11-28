@@ -1,0 +1,62 @@
+@use '../abstracts/variables' as *;
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+
+  &--open {
+    display: flex;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  &__window {
+    position: relative;
+    z-index: 1;
+    width: min(480px, 100%);
+    padding: 24px;
+    border: 1px solid var(--color-border, #{$color-border});
+    border-radius: $radius;
+    background: var(--color-surface, #{$color-surface});
+    color: var(--color-text, #{$color-text});
+    box-shadow: $shadow;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-border, #{$color-border});
+    border-radius: 50%;
+    background: var(--color-surface, #{$color-surface});
+    color: var(--color-text, #{$color-text});
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background $transition;
+
+    &:hover {
+      background: var(--color-surface-hover, #{$color-hero});
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus, #3b5c14);
+      outline-offset: 2px;
+    }
+  }
+}

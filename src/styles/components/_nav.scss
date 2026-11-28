@@ -1,0 +1,34 @@
+@use '../abstracts/variables' as *;
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: $radius;
+    color: var(--color-muted, #595d54);
+    font-weight: 500;
+    transition: background $transition, color $transition;
+
+    &:hover {
+      background: var(--color-surface-hover, #{$color-hero});
+      color: var(--color-text, #{$color-text});
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus, #3b5c14);
+      outline-offset: 2px;
+    }
+
+    &--active {
+      background: var(--color-primary, #{$color-primary});
+      color: var(--color-primary-text, #{$color-text});
+      font-weight: 700;
+    }
+  }
+}
