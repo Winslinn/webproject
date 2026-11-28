@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI-кіт проєкту «Дошка» — БЕМ-компоненти</title>
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <style>
+    .uikit-page {
+      padding: 32px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .uikit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .uikit-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .uikit-subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--color-muted);
+    }
+
+    .uikit-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      background: var(--color-surface);
+    }
+
+    .uikit-section__title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .uikit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .uikit-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .uikit-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 460px;
+    }
+
+    .uikit-alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container uikit-page">
+    <header class="uikit-header">
+      <div>
+        <h1 class="uikit-title">UI-кіт проєкту «Дошка»</h1>
+        <p class="uikit-subtitle">Демонстраційна сторінка БЕМ-компонентів, станів, доступності та темізації</p>
+      </div>
+      <button type="button" class="button button--secondary" id="theme-toggle" aria-pressed="false">
+        Перемкнути на темну тему
+      </button>
+    </header>
+
+    <section class="uikit-section" aria-labelledby="section-button">
+      <h2 id="section-button" class="uikit-section__title">1. Кнопка (button)</h2>
+      <div class="uikit-row">
+        <button type="button" class="button button--primary">Основна дія</button>
+        <button type="button" class="button button--secondary">Другорядна дія</button>
+        <button type="button" class="button button--ghost">Прозора кнопка</button>
+      </div>
+      <div class="uikit-row">
+        <button type="button" class="button button--primary" disabled>Вимкнена primary</button>
+        <button type="button" class="button button--secondary" disabled>Вимкнена secondary</button>
+        <button type="button" class="button button--ghost button--disabled" disabled>Вимкнена ghost</button>
+      </div>
+    </section>
+
+    <section class="uikit-section" aria-labelledby="section-field">
+      <h2 id="section-field" class="uikit-section__title">2. Поле форми (field)</h2>
+      <form class="uikit-stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="listing-title">Назва оголошення</label>
+          <input class="field__input" id="listing-title" type="text" placeholder="Наприклад: Велосипед Trek FX 2" />
+        </div>
+
+        <div class="field field--invalid">
+          <label class="field__label" for="user-email">Електронна пошта</label>
+          <input class="field__input" id="user-email" type="email" value="invalid-email" aria-invalid="true"
+            aria-describedby="user-email-error" />
+          <span class="field__error" id="user-email-error" role="alert">
+            <span aria-hidden="true">⚠</span> Помилка: введіть коректну електронну пошту
+          </span>
+        </div>
+
+        <div class="field field--disabled">
+          <label class="field__label" for="user-city">Місто (недоступне для зміни)</label>
+          <input class="field__input" id="user-city" type="text" value="Київ" disabled />
+        </div>
+      </form>
+    </section>
+
+    <section class="uikit-section" aria-labelledby="section-card">
+      <h2 id="section-card" class="uikit-section__title">3. Картка оголошення (card)</h2>
+      <div class="uikit-grid-2">
+        <article class="card">
+          <div class="card__image" aria-hidden="true">🎧</div>
+          <h3 class="card__title">Навушники Sony WH-1000XM4</h3>
+          <p class="card__text">Бездротові навушники з активним шумозаглушенням у дуже хорошому стані.</p>
+          <div class="card__footer">
+            <strong>7 200 ₴</strong>
+            <button type="button" class="button button--secondary">Детальніше</button>
+          </div>
+        </article>
+
+        <article class="card card--featured">
+          <div class="card__image" aria-hidden="true">🚲</div>
+          <h3 class="card__title">Міський велосипед Trek FX 2</h3>
+          <p class="card__text">Рекомендоване оголошення. Алюмінієва рама, дискові гальма, готовий до поїздок.</p>
+          <div class="card__footer">
+            <strong>12 600 ₴</strong>
+            <button type="button" class="button button--primary">Зв’язатися</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="uikit-section" aria-labelledby="section-nav">
+      <h2 id="section-nav" class="uikit-section__title">4. Навігація (nav)</h2>
+      <nav class="nav" aria-label="Навігація розділами каталогу">
+        <a class="nav__link nav__link--active" href="#section-nav" aria-current="page">Усі оголошення</a>
+        <a class="nav__link" href="#section-button">Продаж</a>
+        <a class="nav__link" href="#section-field">Обмін</a>
+        <a class="nav__link" href="#section-card">Оренда</a>
+        <a class="nav__link" href="#section-alert">Вибране</a>
+      </nav>
+    </section>
+
+    <section class="uikit-section" aria-labelledby="section-modal">
+      <h2 id="section-modal" class="uikit-section__title">5. Модальне вікно (modal)</h2>
+      <div class="uikit-row">
+        <button type="button" class="button button--primary" id="open-modal-btn">Відкрити модальне вікно</button>
+      </div>
+
+      <div class="modal" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+        <div class="modal__overlay" id="modal-overlay"></div>
+        <div class="modal__window">
+          <button type="button" class="modal__close" id="close-modal-btn" aria-label="Закрити модальне вікно">✕</button>
+          <h3 id="modal-title" class="uikit-section__title">Підтвердження дії</h3>
+          <p>Ви справді бажаєте закрити це оголошення? Воно зникне з каталогу, але залишиться у вашому профілі.</p>
+          <div class="uikit-row">
+            <button type="button" class="button button--primary" id="confirm-modal-btn">Підтвердити</button>
+            <button type="button" class="button button--ghost" id="cancel-modal-btn">Скасувати</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="uikit-section" aria-labelledby="section-alert">
+      <h2 id="section-alert" class="uikit-section__title">6. Повідомлення (alert)</h2>
+      <div class="uikit-alerts">
+        <div class="alert alert--success" role="status">
+          <span aria-hidden="true">✓</span>
+          <span><strong>Успіх:</strong> Оголошення успішно опубліковано в каталозі.</span>
+        </div>
+        <div class="alert alert--error" role="alert">
+          <span aria-hidden="true">⚠</span>
+          <span><strong>Помилка:</strong> Не вдалося завантажити зображення. Перевірте формат файлу.</span>
+        </div>
+        <div class="alert alert--warning" role="status">
+          <span aria-hidden="true">!</span>
+          <span><strong>Увага:</strong> Термін публікації оголошення завершується через 3 дні.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        root.removeAttribute('data-theme');
+        themeToggle.textContent = 'Перемкнути на темну тему';
+        themeToggle.setAttribute('aria-pressed', 'false');
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        themeToggle.textContent = 'Перемкнути на світлу тему';
+        themeToggle.setAttribute('aria-pressed', 'true');
+      }
+    });
+
+    const modal = document.getElementById('demo-modal');
+    const openModalBtn = document.getElementById('open-modal-btn');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const cancelModalBtn = document.getElementById('cancel-modal-btn');
+    const confirmModalBtn = document.getElementById('confirm-modal-btn');
+    const modalOverlay = document.getElementById('modal-overlay');
+
+    function openModal() {
+      modal.hidden = false;
+      modal.classList.add('modal--open');
+      closeModalBtn.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove('modal--open');
+      modal.hidden = true;
+      openModalBtn.focus();
+    }
+
+    openModalBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    cancelModalBtn.addEventListener('click', closeModal);
+    confirmModalBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('modal--open')) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+
+</html>
