@@ -1,0 +1,62 @@
+@use '../abstracts/variables' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text, #{$color-text});
+  }
+
+  &__input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border, #{$color-border});
+    border-radius: $radius;
+    background: var(--color-surface, #{$color-surface});
+    color: var(--color-text, #{$color-text});
+    font: inherit;
+    transition: border-color $transition, box-shadow $transition;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus, #3b5c14);
+      outline-offset: 2px;
+      border-color: var(--color-focus, #3b5c14);
+    }
+
+    &[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: var(--color-surface-hover, #{$color-hero});
+    }
+  }
+
+  &__error {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-error, #b91c1c);
+  }
+
+  &--invalid {
+    .field__input {
+      border-color: var(--color-error, #b91c1c);
+    }
+  }
+
+  &--disabled {
+    .field__label {
+      opacity: 0.6;
+    }
+
+    .field__input {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
