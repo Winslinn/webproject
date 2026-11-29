@@ -1,3 +1,5 @@
+import { getErrorMessage } from '../utils/errors.js';
+
 /**
  * Renders placeholder skeleton cards while listings are loading.
  */
@@ -23,16 +25,29 @@ export function renderSkeleton(count = 6) {
  * Renders an accessible error alert with a retry action button.
  */
 export function renderError(error) {
-  const details = error?.message ? ` (${error.message})` : '';
+  const message = getErrorMessage(error);
 
   return `
     <div class="catalog-error">
       <div class="alert alert--error catalog-error__alert" role="alert">
         <span aria-hidden="true">⚠</span>
-        <span>Не вдалося завантажити оголошення${details}. Перевірте підключення до мережі та спробуйте ще раз.</span>
+        <span>${message}</span>
       </div>
       <button type="button" class="button button--secondary" data-action="retry">
         Спробувати ще раз
       </button>
+    </div>`;
+}
+
+/**
+ * Renders an informational alert when no listings match the current query or filters.
+ */
+export function renderEmpty() {
+  return `
+    <div class="listing-grid__empty">
+      <div class="alert alert--warning" role="status">
+        <span aria-hidden="true">!</span>
+        <span>За вашим запитом нічого не знайдено.</span>
+      </div>
     </div>`;
 }

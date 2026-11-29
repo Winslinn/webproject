@@ -1,7 +1,7 @@
 import { getListings } from './services/api.js';
 import { Store } from './services/store.js';
 import { renderList } from './ui/renderList.js';
-import { renderError, renderSkeleton } from './ui/renderStates.js';
+import { renderEmpty, renderError, renderSkeleton } from './ui/renderStates.js';
 import { debounce } from './utils/debounce.js';
 import { formatPrice, formatType } from './utils/format.js';
 import { validate } from './utils/validate.js';
@@ -118,9 +118,12 @@ function update() {
   const sorted = sortListings(filtered, state.sort);
 
   if (catalogContainer) {
-    catalogContainer.innerHTML = renderList(sorted, {
-      favoriteIds: new Set(state.favorites),
-    });
+    catalogContainer.innerHTML =
+      sorted.length === 0
+        ? renderEmpty()
+        : renderList(sorted, {
+            favoriteIds: new Set(state.favorites),
+          });
   }
 
   if (catalogCount) {
@@ -142,7 +145,7 @@ async function load({ query = state.query } = {}) {
     if (activeController !== controller) return;
 
     store = new Store(items);
-    state = { ...state, status: 'success', error: null };
+    state = { ...state, status: items.length === 0 ? 'empty' : 'success', error: null };
   } catch (error) {
     if (error?.name === 'AbortError' || controller.signal.aborted || activeController !== controller) {
       return;
@@ -270,7 +273,7 @@ if (catalogContainer) {
 
     const { action, id } = button.dataset;
     if (action === 'retry') {
-      load();
+      load({ query: lastRequestQuery });
       return;
     }
 

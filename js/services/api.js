@@ -32,16 +32,42 @@ const CATEGORY_ICONS = {
 };
 
 /**
+ * Represents an HTTP or network error from the API layer.
+ */
+export class ApiError extends Error {
+  constructor(message, { status = null, statusText = '', isNetworkError = false } = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.statusText = statusText;
+    this.isNetworkError = isNetworkError;
+  }
+}
+
+/**
  * Executes an HTTP request against the configured REST API base URL.
  */
 export async function request(path, options = {}) {
-  const response = await fetch(`${BASE_URL}${path}`, options);
+  let response;
+
+  try {
+    response = await fetch(`${BASE_URL}${path}`, options);
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw error;
+    }
+
+    throw new ApiError(error?.message || 'Network error', { isNetworkError: true });
+  }
 
   if (!response.ok) {
     const message = response.statusText
       ? `HTTP ${response.status}: ${response.statusText}`
       : `HTTP ${response.status}`;
-    throw new Error(message);
+    throw new ApiError(message, {
+      status: response.status,
+      statusText: response.statusText,
+    });
   }
 
   return response.json();
