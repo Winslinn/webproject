@@ -83,6 +83,30 @@ function update() {
   syncCategoryButtons();
 }
 
+function toggleFavorite(listingId) {
+  const isAlreadyFavorite = state.favorites.includes(listingId);
+  const favorites = isAlreadyFavorite
+    ? state.favorites.filter((id) => id !== listingId)
+    : [...state.favorites, listingId];
+
+  state = { ...state, favorites };
+  update();
+
+  if (catalogContainer) {
+    const nextButton = catalogContainer.querySelector(
+      `[data-action="favorite"][data-id="${listingId}"]`,
+    );
+    if (nextButton) {
+      nextButton.focus();
+    }
+  }
+}
+
+function openListingModal(listingId, _triggerEl) {
+  const listing = store.byId(listingId);
+  if (!listing) return;
+}
+
 if (searchInput) {
   searchInput.addEventListener('input', (event) => {
     state = { ...state, query: event.target.value };
@@ -105,6 +129,22 @@ if (categoriesContainer) {
     const category = button.dataset.category || null;
     state = { ...state, category };
     update();
+  });
+}
+
+if (catalogContainer) {
+  catalogContainer.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+
+    const { action, id } = button.dataset;
+    const listingId = Number(id);
+
+    if (action === 'open') {
+      openListingModal(listingId, button);
+    } else if (action === 'favorite') {
+      toggleFavorite(listingId);
+    }
   });
 }
 
