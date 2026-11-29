@@ -1,12 +1,15 @@
-import { listings } from './data/listings.js';
+import { getListings } from './services/api.js';
 import { Store } from './services/store.js';
 import { renderList } from './ui/renderList.js';
+import { renderError, renderSkeleton } from './ui/renderStates.js';
 import { formatPrice, formatType } from './utils/format.js';
 import { validate } from './utils/validate.js';
 
-const store = new Store(listings);
+let store = new Store();
 
 let state = {
+  status: 'idle',
+  error: null,
   query: '',
   category: null,
   sort: 'title-asc',
@@ -77,6 +80,35 @@ function syncCategoryButtons() {
 }
 
 function update() {
+  syncCategoryButtons();
+
+  if (state.status === 'loading') {
+    if (catalogContainer) {
+      catalogContainer.setAttribute('aria-busy', 'true');
+      catalogContainer.innerHTML = renderSkeleton(6);
+    }
+
+    if (catalogCount) {
+      catalogCount.textContent = 'Завантаження...';
+    }
+    return;
+  }
+
+  if (catalogContainer) {
+    catalogContainer.removeAttribute('aria-busy');
+  }
+
+  if (state.status === 'error') {
+    if (catalogContainer) {
+      catalogContainer.innerHTML = renderError(state.error);
+    }
+
+    if (catalogCount) {
+      catalogCount.textContent = 'Помилка завантаження';
+    }
+    return;
+  }
+
   const filtered = store
     .search(state.query)
     .filter((item) => !state.category || item.category === state.category);
@@ -91,8 +123,21 @@ function update() {
   if (catalogCount) {
     catalogCount.textContent = formatListingCount(sorted.length);
   }
+}
 
-  syncCategoryButtons();
+async function load() {
+  state = { ...state, status: 'loading', error: null };
+  update();
+
+  try {
+    const items = await getListings();
+    store = new Store(items);
+    state = { ...state, status: 'success', error: null };
+  } catch (error) {
+    state = { ...state, status: 'error', error };
+  }
+
+  update();
 }
 
 function toggleFavorite(listingId) {
@@ -206,6 +251,11 @@ if (catalogContainer) {
     if (!button) return;
 
     const { action, id } = button.dataset;
+    if (action === 'retry') {
+      load();
+      return;
+    }
+
     const listingId = Number(id);
 
     if (action === 'open') {
@@ -328,4 +378,4 @@ if (feedbackForm) {
   });
 }
 
-update();
+load();
