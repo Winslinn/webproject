@@ -149,10 +149,18 @@
   padding-bottom: 44px;
 }
 
+.catalog-controls-wrap {
+  margin-bottom: 20px;
+}
+
 .listing-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: $space;
+}
+
+.listing-grid__empty {
+  grid-column: 1 / -1;
 }
 
 .listing-card {

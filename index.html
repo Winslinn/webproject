@@ -19,6 +19,7 @@
       <nav class="main-nav" aria-label="Головна навігація">
         <a class="active" href="#catalog">Оголошення</a>
         <a href="#categories">Категорії</a>
+        <a href="#feedback">Зворотний зв’язок</a>
         <a href="#about">Про сервіс</a>
       </nav>
       <span class="location">Київ, Україна</span>
@@ -65,6 +66,42 @@
           <h2 id="catalog-title">Оголошення поруч</h2>
         </div>
         <span class="listing-count" id="catalog-count">0 оголошень</span>
+      </div>
+      <div class="catalog-controls-wrap">
+        <div class="catalog-controls">
+          <div class="catalog-controls__top">
+            <div class="field">
+              <label class="field__label" for="catalog-search">Пошук оголошень</label>
+              <input class="field__input" id="catalog-search" name="search" type="search"
+                placeholder="Назва, опис або місто..." autocomplete="off" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="catalog-sort">Сортування</label>
+              <select class="field__input" id="catalog-sort" name="sort">
+                <option value="title-asc">За назвою (А–Я)</option>
+                <option value="price-asc">Спочатку дешевші</option>
+                <option value="price-desc">Спочатку дорожчі</option>
+                <option value="newest">Спочатку новіші</option>
+              </select>
+            </div>
+          </div>
+          <div class="catalog-controls__categories" id="catalog-categories" role="group"
+            aria-label="Фільтр за категорією">
+            <button type="button" class="button button--primary" data-category="" aria-pressed="true">Усі</button>
+            <button type="button" class="button button--secondary" data-category="Електроніка"
+              aria-pressed="false">Електроніка</button>
+            <button type="button" class="button button--secondary" data-category="Дім і сад"
+              aria-pressed="false">Дім і сад</button>
+            <button type="button" class="button button--secondary" data-category="Одяг і взуття"
+              aria-pressed="false">Одяг і взуття</button>
+            <button type="button" class="button button--secondary" data-category="Хобі та спорт"
+              aria-pressed="false">Хобі та спорт</button>
+            <button type="button" class="button button--secondary" data-category="Дитячі речі"
+              aria-pressed="false">Дитячі речі</button>
+            <button type="button" class="button button--secondary" data-category="Інше"
+              aria-pressed="false">Інше</button>
+          </div>
+        </div>
       </div>
       <div class="listing-grid" id="catalog-list"></div>
     </section>
