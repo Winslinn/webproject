@@ -1,5 +1,6 @@
 import { getListings } from './services/api.js';
 import { getCachedListings } from './services/cache.js';
+import { DEFAULT_FILTERS, clearFilters, loadFilters, saveFilters } from './services/filterStorage.js';
 import { Store } from './services/store.js';
 import { renderList } from './ui/renderList.js';
 import { renderEmpty, renderError, renderSkeleton } from './ui/renderStates.js';
@@ -9,12 +10,14 @@ import { validate } from './utils/validate.js';
 
 let store = new Store();
 
+const savedFilters = loadFilters();
+
 let state = {
   status: 'idle',
   error: null,
-  query: '',
-  category: null,
-  sort: 'title-asc',
+  query: savedFilters.query,
+  category: savedFilters.category,
+  sort: savedFilters.sort,
   favorites: [],
 };
 
@@ -27,6 +30,7 @@ const catalogCount = document.querySelector('#catalog-count');
 const searchInput = document.querySelector('#catalog-search');
 const sortSelect = document.querySelector('#catalog-sort');
 const categoriesContainer = document.querySelector('#catalog-categories');
+const resetButton = document.querySelector('#catalog-reset');
 const refreshButton = document.querySelector('#catalog-refresh');
 const listingModal = document.querySelector('#listing-modal');
 const listingModalOverlay = document.querySelector('#listing-modal-overlay');
@@ -82,6 +86,18 @@ function syncCategoryButtons() {
     button.classList.toggle('button--secondary', !isActive);
     button.setAttribute('aria-pressed', String(isActive));
   });
+}
+
+function syncFilterControls() {
+  if (searchInput && searchInput.value !== state.query) {
+    searchInput.value = state.query;
+  }
+
+  if (sortSelect && sortSelect.value !== state.sort) {
+    sortSelect.value = state.sort;
+  }
+
+  syncCategoryButtons();
 }
 
 function update() {
@@ -249,6 +265,7 @@ if (searchInput) {
   searchInput.addEventListener('input', (event) => {
     const query = event.target.value;
     state = { ...state, query };
+    saveFilters(state);
     debouncedSearch(query);
   });
 }
@@ -256,6 +273,7 @@ if (searchInput) {
 if (sortSelect) {
   sortSelect.addEventListener('change', (event) => {
     state = { ...state, sort: event.target.value };
+    saveFilters(state);
     update();
   });
 }
@@ -267,7 +285,24 @@ if (categoriesContainer) {
 
     const category = button.dataset.category || null;
     state = { ...state, category };
+    saveFilters(state);
     update();
+  });
+}
+
+if (resetButton) {
+  resetButton.addEventListener('click', () => {
+    debouncedSearch.cancel();
+    clearFilters();
+    const hadQuery = state.query.trim().length > 0;
+    state = { ...state, ...DEFAULT_FILTERS };
+    syncFilterControls();
+
+    if (hadQuery || state.status !== 'success') {
+      load({ query: '' });
+    } else {
+      update();
+    }
   });
 }
 
@@ -411,4 +446,5 @@ if (feedbackForm) {
   });
 }
 
-load();
+syncFilterControls();
+load({ query: state.query });
