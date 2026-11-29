@@ -2,6 +2,7 @@ import { listings } from './data/listings.js';
 import { Store } from './services/store.js';
 import { renderList } from './ui/renderList.js';
 import { formatPrice, formatType } from './utils/format.js';
+import { validate } from './utils/validate.js';
 
 const store = new Store(listings);
 
@@ -23,6 +24,10 @@ const listingModal = document.querySelector('#listing-modal');
 const listingModalOverlay = document.querySelector('#listing-modal-overlay');
 const listingModalClose = document.querySelector('#listing-modal-close');
 const listingModalContent = document.querySelector('#listing-modal-content');
+const feedbackForm = document.querySelector('#feedback-form');
+const feedbackStatus = document.querySelector('#feedback-status');
+
+const FEEDBACK_FIELDS = ['title', 'email', 'phone', 'dealType', 'message'];
 
 function formatListingCount(count) {
   const mod10 = count % 10;
@@ -232,5 +237,95 @@ document.addEventListener('keydown', (event) => {
     closeListingModal();
   }
 });
+
+function setFieldError(form, fieldName, message) {
+  const input = form.elements.namedItem(fieldName);
+  if (!input) return;
+
+  const field = input.closest('.field');
+  const errorEl = field ? field.querySelector('.field__error') : null;
+
+  if (field) {
+    field.classList.add('field--invalid');
+  }
+
+  input.setAttribute('aria-invalid', 'true');
+  if (errorEl) {
+    if (errorEl.id) {
+      input.setAttribute('aria-describedby', errorEl.id);
+    }
+    errorEl.innerHTML = `<span aria-hidden="true">⚠</span><span>${message}</span>`;
+  }
+}
+
+function clearFieldError(form, fieldName) {
+  const input = form.elements.namedItem(fieldName);
+  if (!input) return;
+
+  const field = input.closest('.field');
+  const errorEl = field ? field.querySelector('.field__error') : null;
+
+  if (field) {
+    field.classList.remove('field--invalid');
+  }
+
+  input.removeAttribute('aria-invalid');
+  input.removeAttribute('aria-describedby');
+  if (errorEl) {
+    errorEl.innerHTML = '';
+  }
+}
+
+if (feedbackForm) {
+  feedbackForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const data = Object.fromEntries(new FormData(feedbackForm));
+    const errors = validate(data);
+
+    FEEDBACK_FIELDS.forEach((fieldName) => {
+      if (errors[fieldName]) {
+        setFieldError(feedbackForm, fieldName, errors[fieldName]);
+      } else {
+        clearFieldError(feedbackForm, fieldName);
+      }
+    });
+
+    const firstInvalidName = FEEDBACK_FIELDS.find((fieldName) => Boolean(errors[fieldName]));
+    if (firstInvalidName) {
+      if (feedbackStatus) {
+        feedbackStatus.innerHTML = '';
+      }
+      const firstInvalidInput = feedbackForm.elements.namedItem(firstInvalidName);
+      if (firstInvalidInput) {
+        firstInvalidInput.focus();
+      }
+      return;
+    }
+
+    if (feedbackStatus) {
+      feedbackStatus.innerHTML = `
+        <div class="alert alert--success" role="status">
+          <span aria-hidden="true">✓</span>
+          <span>Повідомлення надіслано. Ми відповімо найближчим часом.</span>
+        </div>`;
+    }
+
+    feedbackForm.reset();
+    console.log('Дані форми зворотного зв’язку:', data);
+  });
+
+  feedbackForm.addEventListener('input', (event) => {
+    if (event.target.name) {
+      clearFieldError(feedbackForm, event.target.name);
+    }
+  });
+
+  feedbackForm.addEventListener('change', (event) => {
+    if (event.target.name) {
+      clearFieldError(feedbackForm, event.target.name);
+    }
+  });
+}
 
 update();
