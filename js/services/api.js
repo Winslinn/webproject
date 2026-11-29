@@ -1,5 +1,34 @@
+import { Listing } from '../models/Listing.js';
+
 export const BASE_URL = 'https://dummyjson.com';
 export const LISTINGS_ENDPOINT = '/products?limit=20&skip=75';
+
+const USD_TO_UAH = 42;
+
+const CATEGORY_MAP = {
+  laptops: 'Електроніка',
+  smartphones: 'Електроніка',
+  tablets: 'Електроніка',
+  'mobile-accessories': 'Електроніка',
+  furniture: 'Дім і сад',
+  'home-decoration': 'Дім і сад',
+  'kitchen-accessories': 'Дім і сад',
+  'mens-shirts': 'Одяг і взуття',
+  'mens-shoes': 'Одяг і взуття',
+  tops: 'Одяг і взуття',
+  'womens-dresses': 'Одяг і взуття',
+  'womens-shoes': 'Одяг і взуття',
+  'sports-accessories': 'Хобі та спорт',
+};
+
+const CATEGORY_ICONS = {
+  'Електроніка': '💻',
+  'Дім і сад': '🏠',
+  'Одяг і взуття': '👟',
+  'Хобі та спорт': '⚽',
+  'Дитячі речі': '🧸',
+  'Інше': '⌚',
+};
 
 /**
  * Executes an HTTP request against the configured REST API base URL.
@@ -18,9 +47,37 @@ export async function request(path, options = {}) {
 }
 
 /**
- * Fetches raw listing items from the remote API endpoint.
+ * Converts a raw remote API record into a domain Listing instance.
+ */
+export function toListing(raw) {
+  const category = CATEGORY_MAP[raw?.category] ?? 'Інше';
+  const rawPrice = raw?.price ?? null;
+  const numericPrice = rawPrice !== null ? Number(rawPrice) : null;
+  const price =
+    numericPrice !== null && !Number.isNaN(numericPrice)
+      ? Math.round(numericPrice * USD_TO_UAH)
+      : null;
+
+  return Listing.fromObject({
+    id: raw?.id ?? 0,
+    title: raw?.title ?? raw?.name ?? 'Без назви',
+    description: raw?.description ?? 'Опис відсутній',
+    category,
+    type: raw?.type ?? 'sale',
+    price,
+    rentalPeriod: raw?.rentalPeriod ?? null,
+    city: raw?.city ?? 'Київ',
+    status: raw?.availabilityStatus === 'Out of Stock' ? 'closed' : 'active',
+    createdAt: raw?.meta?.createdAt?.slice(0, 10) ?? '—',
+    icon: CATEGORY_ICONS[category] ?? '📦',
+  });
+}
+
+/**
+ * Fetches listings from the remote API and maps them to Listing instances.
  */
 export async function getListings() {
   const data = await request(LISTINGS_ENDPOINT);
-  return Array.isArray(data?.products) ? data.products : [];
+  const items = Array.isArray(data?.products) ? data.products : [];
+  return items.map(toListing);
 }
