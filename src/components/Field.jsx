@@ -4,15 +4,17 @@
 export function Field({
   label,
   name,
+  id,
   value = '',
   error = '',
   type = 'text',
   placeholder = '',
+  autoComplete,
   disabled = false,
   onChange,
 }) {
-  const inputId = `field-${name}`;
-  const errorId = `field-${name}-error`;
+  const inputId = id ?? `field-${name}`;
+  const errorId = `${inputId}-error`;
   const fieldClass = [
     'field',
     error ? 'field--invalid' : '',
@@ -33,6 +35,7 @@ export function Field({
         type={type}
         value={value}
         placeholder={placeholder}
+        autoComplete={autoComplete}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
@@ -40,7 +43,8 @@ export function Field({
       />
       {error && (
         <span className="field__error" id={errorId} role="alert">
-          <span aria-hidden="true">⚠</span> {error}
+          <span aria-hidden="true">⚠</span>
+          <span>{error}</span>
         </span>
       )}
     </div>

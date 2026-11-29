@@ -5,6 +5,8 @@ export function Button({
   variant = 'primary',
   disabled = false,
   type = 'button',
+  ariaPressed,
+  title,
   onClick,
   children,
 }) {
@@ -13,6 +15,8 @@ export function Button({
       type={type}
       className={`button button--${variant}`}
       disabled={disabled}
+      aria-pressed={ariaPressed}
+      title={title}
       onClick={onClick}
     >
       {children}

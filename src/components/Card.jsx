@@ -14,24 +14,33 @@ export function Card({
   rentalPeriod = null,
   icon = '📦',
   featured = false,
+  isFavorite = false,
   onOpen,
+  onToggleFavorite,
 }) {
   const formattedPrice = formatPrice(price, type, rentalPeriod);
   const cardClass = featured ? 'card card--featured' : 'card';
   const bodyText = summary ? `${summary}. ${description}` : description;
 
-  function handleOpen() {
-    onOpen?.({
-      id,
-      title,
-      description,
-      summary,
-      price,
-      type,
-      rentalPeriod,
-      icon,
-      featured,
-    });
+  function handleOpen(event) {
+    onOpen?.(
+      {
+        id,
+        title,
+        description,
+        summary,
+        price,
+        type,
+        rentalPeriod,
+        icon,
+        featured,
+      },
+      event.currentTarget,
+    );
+  }
+
+  function handleToggleFavorite() {
+    onToggleFavorite?.(id);
   }
 
   return (
@@ -46,6 +55,13 @@ export function Card({
         <div className="card__actions">
           <Button variant="primary" onClick={handleOpen}>
             Детальніше
+          </Button>
+          <Button
+            variant="secondary"
+            ariaPressed={isFavorite}
+            onClick={handleToggleFavorite}
+          >
+            {isFavorite ? '★ У вибраному' : '☆ У вибране'}
           </Button>
         </div>
       </div>

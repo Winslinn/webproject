@@ -15,7 +15,7 @@ export function Header({
           <span className="brand-mark">д</span> дошка
           <span className="brand-dot">.</span>
         </a>
-        <Nav items={navItems} activeHref={activeHref} />
+        <Nav items={navItems} activeHref={activeHref} variant="main" />
         <span className="location">{location}</span>
       </div>
     </header>
