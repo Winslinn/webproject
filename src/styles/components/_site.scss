@@ -8,12 +8,12 @@
   padding: 48px;
   overflow: hidden;
   border-radius: 20px;
-  background: $color-hero;
+  background: var(--color-surface-hover, #{$color-hero});
 }
 
 .eyebrow {
   margin-bottom: 10px;
-  color: #78806e;
+  color: var(--color-muted, #78806e);
   font-size: $fs-small;
   font-weight: 700;
   letter-spacing: 1.4px;
@@ -28,13 +28,13 @@
 }
 
 .intro h1 span {
-  color: $color-primary-dark;
+  color: var(--color-focus, #{$color-primary-dark});
 }
 
 .intro-copy {
   max-width: 440px;
   margin: $space 0;
-  color: #62685e;
+  color: var(--color-muted, #62685e);
   font-size: $fs-base;
   line-height: 1.6;
 }
@@ -43,12 +43,13 @@
   @include flex-center(flex-start);
   gap: 9px;
   margin-top: 4px;
+  color: var(--color-text, #{$color-text});
   font-size: 11px;
   font-weight: 700;
 }
 
 .text-link span {
-  color: $color-primary-dark;
+  color: var(--color-focus, #{$color-primary-dark});
   font-size: 17px;
 }
 
@@ -61,9 +62,9 @@
   width: 190px;
   height: 190px;
   place-items: center;
-  border: 1px solid #d9dfc8;
+  border: 1px solid var(--color-border, #d9dfc8);
   border-radius: 50%;
-  color: $color-primary-dark;
+  color: var(--color-primary-text, #{$color-primary-dark});
   font-size: 36px;
 }
 
@@ -73,7 +74,7 @@
   width: 100px;
   height: 100px;
   border-radius: 26px;
-  background: $color-primary;
+  background: var(--color-primary, #{$color-primary});
   transform: rotate(15deg);
 }
 
@@ -81,7 +82,7 @@
   position: absolute;
   right: -4px;
   bottom: 14px;
-  color: #969c8d;
+  color: var(--color-muted, #969c8d);
   font-size: 10px;
   font-weight: 400;
 }
@@ -109,7 +110,7 @@
 .section-note,
 .listing-count {
   margin-bottom: 3px;
-  color: $color-muted;
+  color: var(--color-muted, #{$color-muted});
   font-size: 11px;
 }
 
@@ -149,10 +150,22 @@
   padding-bottom: 44px;
 }
 
+.feedback-section {
+  padding-bottom: 44px;
+}
+
+.catalog-controls-wrap {
+  margin-bottom: 20px;
+}
+
 .listing-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: $space;
+}
+
+.listing-grid__empty {
+  grid-column: 1 / -1;
 }
 
 .listing-card {
@@ -241,8 +254,9 @@
   gap: 24px;
   margin-bottom: 36px;
   padding: 18px 20px;
+  border: 1px solid var(--color-border, #{$color-border});
   border-radius: 12px;
-  background: #f0f1e8;
+  background: var(--color-surface-hover, #f0f1e8);
 }
 
 .about .eyebrow {
@@ -251,7 +265,7 @@
 }
 
 .about > p:last-child {
-  color: #656b60;
+  color: var(--color-muted, #656b60);
   font-size: 11px;
 }
 
