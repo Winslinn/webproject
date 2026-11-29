@@ -2,6 +2,7 @@ import { getListings } from './services/api.js';
 import { Store } from './services/store.js';
 import { renderList } from './ui/renderList.js';
 import { renderError, renderSkeleton } from './ui/renderStates.js';
+import { debounce } from './utils/debounce.js';
 import { formatPrice, formatType } from './utils/format.js';
 import { validate } from './utils/validate.js';
 
@@ -17,6 +18,8 @@ let state = {
 };
 
 let lastFocusedElement = null;
+let activeController = null;
+let lastRequestQuery = '';
 
 const catalogContainer = document.querySelector('#catalog-list');
 const catalogCount = document.querySelector('#catalog-count');
@@ -110,7 +113,7 @@ function update() {
   }
 
   const filtered = store
-    .search(state.query)
+    .all()
     .filter((item) => !state.category || item.category === state.category);
   const sorted = sortListings(filtered, state.sort);
 
@@ -125,15 +128,25 @@ function update() {
   }
 }
 
-async function load() {
+async function load({ query = state.query } = {}) {
+  activeController?.abort();
+  const controller = new AbortController();
+  activeController = controller;
+  lastRequestQuery = query;
+
   state = { ...state, status: 'loading', error: null };
   update();
 
   try {
-    const items = await getListings();
+    const items = await getListings({ query, signal: controller.signal });
+    if (activeController !== controller) return;
+
     store = new Store(items);
     state = { ...state, status: 'success', error: null };
   } catch (error) {
+    if (error?.name === 'AbortError' || controller.signal.aborted || activeController !== controller) {
+      return;
+    }
     state = { ...state, status: 'error', error };
   }
 
@@ -220,10 +233,15 @@ function closeListingModal() {
   lastFocusedElement = null;
 }
 
+const debouncedSearch = debounce((query) => {
+  load({ query });
+}, 300);
+
 if (searchInput) {
   searchInput.addEventListener('input', (event) => {
-    state = { ...state, query: event.target.value };
-    update();
+    const query = event.target.value;
+    state = { ...state, query };
+    debouncedSearch(query);
   });
 }
 

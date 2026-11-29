@@ -2,6 +2,7 @@ import { Listing } from '../models/Listing.js';
 
 export const BASE_URL = 'https://dummyjson.com';
 export const LISTINGS_ENDPOINT = '/products?limit=20&skip=75';
+export const SEARCH_ENDPOINT = '/products/search';
 
 const USD_TO_UAH = 42;
 
@@ -76,8 +77,13 @@ export function toListing(raw) {
 /**
  * Fetches listings from the remote API and maps them to Listing instances.
  */
-export async function getListings() {
-  const data = await request(LISTINGS_ENDPOINT);
+export async function getListings({ query = '', signal } = {}) {
+  const trimmed = String(query ?? '').trim();
+  const path = trimmed
+    ? `${SEARCH_ENDPOINT}?q=${encodeURIComponent(trimmed)}&limit=20`
+    : LISTINGS_ENDPOINT;
+
+  const data = await request(path, { signal });
   const items = Array.isArray(data?.products) ? data.products : [];
   return items.map(toListing);
 }
