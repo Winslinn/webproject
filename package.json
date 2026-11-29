@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run build:css && vite build",
+    "build:pages": "npm run build && node -e \"const fs=require('fs'); fs.rmSync('docs/assets',{recursive:true,force:true}); fs.cpSync('dist','docs',{recursive:true}); fs.writeFileSync('docs/.nojekyll','');\"",
     "css": "sass --watch src/styles/main.scss src/styles/main.css --style=expanded --no-source-map",
     "build:css": "sass src/styles/main.scss src/styles/main.css --style=compressed --no-source-map",
     "lint": "oxlint",
