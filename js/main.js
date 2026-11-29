@@ -1,6 +1,7 @@
 import { listings } from './data/listings.js';
 import { Store } from './services/store.js';
 import { renderList } from './ui/renderList.js';
+import { formatPrice, formatType } from './utils/format.js';
 
 const store = new Store(listings);
 
@@ -11,11 +12,17 @@ let state = {
   favorites: [],
 };
 
+let lastFocusedElement = null;
+
 const catalogContainer = document.querySelector('#catalog-list');
 const catalogCount = document.querySelector('#catalog-count');
 const searchInput = document.querySelector('#catalog-search');
 const sortSelect = document.querySelector('#catalog-sort');
 const categoriesContainer = document.querySelector('#catalog-categories');
+const listingModal = document.querySelector('#listing-modal');
+const listingModalOverlay = document.querySelector('#listing-modal-overlay');
+const listingModalClose = document.querySelector('#listing-modal-close');
+const listingModalContent = document.querySelector('#listing-modal-content');
 
 function formatListingCount(count) {
   const mod10 = count % 10;
@@ -102,9 +109,65 @@ function toggleFavorite(listingId) {
   }
 }
 
-function openListingModal(listingId, _triggerEl) {
+function openListingModal(listingId, triggerEl) {
   const listing = store.byId(listingId);
-  if (!listing) return;
+  if (!listing || !listingModal || !listingModalContent) return;
+
+  const formattedPrice = formatPrice(listing.price, listing.type, listing.rentalPeriod);
+  const typeLabel = formatType(listing.type);
+
+  listingModalContent.innerHTML = `
+    <div class="modal__header">
+      <div class="modal__icon" aria-hidden="true">${listing.icon}</div>
+      <div>
+        <h3 id="listing-modal-title" class="modal__title">${listing.title}</h3>
+        <p class="modal__meta">${listing.getSummary()}</p>
+      </div>
+    </div>
+    <p class="modal__description">${listing.description}</p>
+    <div class="modal__details">
+      <div>
+        <span class="modal__detail-label">Категорія</span>
+        <span class="modal__detail-value">${listing.category}</span>
+      </div>
+      <div>
+        <span class="modal__detail-label">Тип угоди</span>
+        <span class="modal__detail-value">${typeLabel}</span>
+      </div>
+      <div>
+        <span class="modal__detail-label">Місто</span>
+        <span class="modal__detail-value">${listing.city}</span>
+      </div>
+      <div>
+        <span class="modal__detail-label">Дата публікації</span>
+        <span class="modal__detail-value">${listing.createdAt}</span>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <strong class="modal__price">${formattedPrice}</strong>
+      <button type="button" class="button button--secondary" data-modal-close>Закрити</button>
+    </div>`;
+
+  lastFocusedElement = triggerEl || document.activeElement;
+  listingModal.hidden = false;
+  listingModal.classList.add('modal--open');
+
+  if (listingModalClose) {
+    listingModalClose.focus();
+  }
+}
+
+function closeListingModal() {
+  if (!listingModal || !listingModal.classList.contains('modal--open')) return;
+
+  listingModal.classList.remove('modal--open');
+  listingModal.hidden = true;
+
+  if (lastFocusedElement && document.contains(lastFocusedElement)) {
+    lastFocusedElement.focus();
+  }
+
+  lastFocusedElement = null;
 }
 
 if (searchInput) {
@@ -147,5 +210,27 @@ if (catalogContainer) {
     }
   });
 }
+
+if (listingModalClose) {
+  listingModalClose.addEventListener('click', closeListingModal);
+}
+
+if (listingModalOverlay) {
+  listingModalOverlay.addEventListener('click', closeListingModal);
+}
+
+if (listingModalContent) {
+  listingModalContent.addEventListener('click', (event) => {
+    if (event.target.closest('[data-modal-close]')) {
+      closeListingModal();
+    }
+  });
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && listingModal && listingModal.classList.contains('modal--open')) {
+    closeListingModal();
+  }
+});
 
 update();
