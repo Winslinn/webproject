@@ -1,4 +1,5 @@
 import { Listing } from '../models/Listing.js';
+import { getCachedListings, setCachedListings } from './cache.js';
 
 export const BASE_URL = 'https://dummyjson.com';
 export const LISTINGS_ENDPOINT = '/products?limit=20&skip=75';
@@ -100,10 +101,33 @@ export function toListing(raw) {
   });
 }
 
+function serializeListing(listing) {
+  return {
+    id: listing.id,
+    title: listing.title,
+    description: listing.description,
+    category: listing.category,
+    type: listing.type,
+    price: listing.price,
+    rentalPeriod: listing.rentalPeriod,
+    city: listing.city,
+    status: listing.status,
+    createdAt: listing.createdAt,
+    icon: listing.icon,
+  };
+}
+
 /**
- * Fetches listings from the remote API and maps them to Listing instances.
+ * Fetches listings from cache (when fresh) or remote API and maps them to Listing instances.
  */
-export async function getListings({ query = '', signal } = {}) {
+export async function getListings({ query = '', signal, forceRefresh = false } = {}) {
+  if (!forceRefresh) {
+    const cached = getCachedListings(query);
+    if (cached) {
+      return cached.map(Listing.fromObject);
+    }
+  }
+
   const trimmed = String(query ?? '').trim();
   const path = trimmed
     ? `${SEARCH_ENDPOINT}?q=${encodeURIComponent(trimmed)}&limit=20`
@@ -111,5 +135,8 @@ export async function getListings({ query = '', signal } = {}) {
 
   const data = await request(path, { signal });
   const items = Array.isArray(data?.products) ? data.products : [];
-  return items.map(toListing);
+  const listings = items.map(toListing);
+
+  setCachedListings(query, listings.map(serializeListing));
+  return listings;
 }

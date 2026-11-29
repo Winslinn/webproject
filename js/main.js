@@ -1,4 +1,5 @@
 import { getListings } from './services/api.js';
+import { getCachedListings } from './services/cache.js';
 import { Store } from './services/store.js';
 import { renderList } from './ui/renderList.js';
 import { renderEmpty, renderError, renderSkeleton } from './ui/renderStates.js';
@@ -26,6 +27,7 @@ const catalogCount = document.querySelector('#catalog-count');
 const searchInput = document.querySelector('#catalog-search');
 const sortSelect = document.querySelector('#catalog-sort');
 const categoriesContainer = document.querySelector('#catalog-categories');
+const refreshButton = document.querySelector('#catalog-refresh');
 const listingModal = document.querySelector('#listing-modal');
 const listingModalOverlay = document.querySelector('#listing-modal-overlay');
 const listingModalClose = document.querySelector('#listing-modal-close');
@@ -131,17 +133,20 @@ function update() {
   }
 }
 
-async function load({ query = state.query } = {}) {
+async function load({ query = state.query, forceRefresh = false } = {}) {
   activeController?.abort();
   const controller = new AbortController();
   activeController = controller;
   lastRequestQuery = query;
 
-  state = { ...state, status: 'loading', error: null };
-  update();
+  const hasFreshCache = !forceRefresh && Boolean(getCachedListings(query));
+  if (!hasFreshCache) {
+    state = { ...state, status: 'loading', error: null };
+    update();
+  }
 
   try {
-    const items = await getListings({ query, signal: controller.signal });
+    const items = await getListings({ query, signal: controller.signal, forceRefresh });
     if (activeController !== controller) return;
 
     store = new Store(items);
@@ -266,6 +271,13 @@ if (categoriesContainer) {
   });
 }
 
+if (refreshButton) {
+  refreshButton.addEventListener('click', () => {
+    debouncedSearch.cancel();
+    load({ query: state.query, forceRefresh: true });
+  });
+}
+
 if (catalogContainer) {
   catalogContainer.addEventListener('click', (event) => {
     const button = event.target.closest('[data-action]');
@@ -273,7 +285,7 @@ if (catalogContainer) {
 
     const { action, id } = button.dataset;
     if (action === 'retry') {
-      load({ query: lastRequestQuery });
+      load({ query: lastRequestQuery, forceRefresh: true });
       return;
     }
 
