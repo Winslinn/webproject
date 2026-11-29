@@ -2,8 +2,8 @@
 @use '../abstracts/mixins' as *;
 
 .site-header {
-  border-bottom: 1px solid $color-border;
-  background: #fbfbf8;
+  border-bottom: 1px solid var(--color-border, #{$color-border});
+  background: var(--color-surface, #fbfbf8);
 }
 
 .header-row {
@@ -26,29 +26,30 @@
   height: 27px;
   place-items: center;
   border-radius: 9px 9px 9px 3px;
-  background: $color-primary;
+  background: var(--color-primary, #{$color-primary});
+  color: var(--color-primary-text, #{$color-text});
   font-size: 17px;
 }
 
 .brand-dot {
   margin-left: -8px;
-  color: $color-primary-dark;
+  color: var(--color-focus, #{$color-primary-dark});
 }
 
 .main-nav {
   @include flex-center(flex-start);
   gap: 28px;
-  color: #656a60;
+  color: var(--color-muted, #656a60);
   font-size: 12px;
 }
 
 .main-nav a.active,
 .main-nav a:hover {
-  color: $color-text;
+  color: var(--color-text, #{$color-text});
 }
 
 .location {
-  color: $color-muted;
+  color: var(--color-muted, #{$color-muted});
   font-size: 11px;
 }
 

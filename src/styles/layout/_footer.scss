@@ -2,18 +2,18 @@
 @use '../abstracts/mixins' as *;
 
 .site-footer {
-  border-top: 1px solid $color-border;
+  border-top: 1px solid var(--color-border, #{$color-border});
 }
 
 .footer-row {
   @include flex-center(space-between);
   min-height: 62px;
-  color: $color-muted;
+  color: var(--color-muted, #{$color-muted});
   font-size: 10px;
 }
 
 .footer-row .brand {
-  color: $color-text;
+  color: var(--color-text, #{$color-text});
   font-size: 17px;
 }
 
